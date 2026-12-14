@@ -1,0 +1,11 @@
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.vs
+**/.vscode
+**/.idea
+**/.env
+**/.env.*
+
+
+uploads

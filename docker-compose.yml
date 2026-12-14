@@ -1,0 +1,42 @@
+services:
+  fdm-monster:
+    container_name: fdm-monster
+    image: fdmmonster/fdm-monster:2.1.2
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      MEDIA_PATH: /app/media
+      DATABASE_PATH: /app/database
+    volumes:
+      - fdmm-media:/app/media
+      - fdmm-database:/app/database
+
+  go3d-api:
+    container_name: go3d-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - NATS_URL=nats://nats:4222
+    volumes:
+      - go3d-uploads:/app/files/uploads
+    depends_on:
+      - fdm-monster
+
+  nats:
+    container_name: go3d-nats
+    image: nats:2.15.3
+    command: [ "--jetstream", "--store_dir", "/data" ]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+volumes:
+  fdmm-media:
+  fdmm-database:
+  go3d-uploads:
+  nats-data:
