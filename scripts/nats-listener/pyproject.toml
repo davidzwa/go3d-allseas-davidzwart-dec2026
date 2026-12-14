@@ -1,0 +1,16 @@
+[project]
+name = "nats-listener"
+version = "0.1.0"
+description = "NATS event listener for Go3D"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "nats-py>=2.17.0",
+]
+
+[project.scripts]
+nats-listener = "nats_listener:run"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
