@@ -17,7 +17,7 @@ Our problem here is: how can we virtualize/simulate a 3d printer in a simple Go 
 
 ### Solution
 
-Go3D is a simple, fictive Go backend meant to show how simple it can be to interpret and simulate a 3D Printer. In a real situation, such an app would instruct the 3D Printer hardware (serial USB) or using ethernet. In other fictive situations 3d printers are simulated (both OctoPrint and Moonraker have solutions for this).
+Go3D is a simple, fictive Go backend meant to show how simple it can be to interpret and simulate a 3D Printer. In a real situation, such an app would instruct the 3D Printer hardware using serial (over USB) or using ethernet. In other fictive situations 3d printers are simulated (both OctoPrint and Moonraker have solutions for this).
 
 ## App features
 
