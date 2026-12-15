@@ -60,7 +60,7 @@ The core of the app can be marked completed when these goals are reached:
 6) Observe that you are able to see  the `Go3D Printer (1)` instance and it's stated as "OPERATIONAL".
 7) Run `docker logs -f nats-listener` and observe you can inspect the print status events. Keep this shell open.
 8) EITHER Drag and drop the `scripts\sample-25mm_0.4n_0.2mm_PLA_MK4ISMMU3_5h59m.gcode` file onto the printer tile.
-9) OR run `cd scripts; upload.ps1` or `cd scripts; bash ./upload.sh` (sudo might be required depending on your docker group configuration)
+9) OR run `cd scripts; ./upload.ps1` or `cd scripts; bash ./upload.sh` (sudo might be required depending on your docker group configuration)
 10) Observe that the printer is marked as "PRINTING" and the file is progressing.
 11) Revisit the output of `nats-listener` and see how the print file and progress have changed over time and the print has eventually completed.
 
