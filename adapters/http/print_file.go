@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 type PrintFileHandler struct {
@@ -44,16 +45,21 @@ func (h *PrintFileHandler) UploadPrint(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	// Create upload directory
-	if err := os.MkdirAll(uploadDir, 0750); err != nil {
-		http.Error(w, "Could not create upload directory", http.StatusInternalServerError)
-		return
-	}
-
 	// Generate a safe destination filename
 	filename := filepath.Base(header.Filename)
 	if filename == "." || filename == string(filepath.Separator) || filename == "" {
 		http.Error(w, "Invalid filename", http.StatusBadRequest)
+		return
+	}
+
+	if !strings.EqualFold(filepath.Ext(filename), ".gcode") {
+		http.Error(w, "Only .gcode files are supported", http.StatusBadRequest)
+		return
+	}
+
+	// Create upload directory
+	if err := os.MkdirAll(uploadDir, 0750); err != nil {
+		http.Error(w, "Could not create upload directory", http.StatusInternalServerError)
 		return
 	}
 

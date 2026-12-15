@@ -1,3 +1,5 @@
+//go:build integration
+
 package integration
 
 import (
@@ -136,6 +138,44 @@ func TestUploadRejectsMissingFileField(t *testing.T) {
 	}
 	if f.printer.Status() != domain.PrinterStatusOperational {
 		t.Fatal("printer must stay operational")
+	}
+}
+
+func TestUploadRequiresGcodeExtension(t *testing.T) {
+	for _, filename := range []string{"print.txt", "print", "print.gcode.txt"} {
+		t.Run(filename, func(t *testing.T) {
+			f := newFixture(t)
+
+			res := f.upload(t, "file", filename, "G28")
+			if res.StatusCode != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400", res.StatusCode)
+			}
+			body, err := io.ReadAll(res.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(body), "Only .gcode files are supported") {
+				t.Fatalf("unexpected error: %q", body)
+			}
+			if f.printer.Status() != domain.PrinterStatusOperational || len(f.dispatched) != 0 {
+				t.Fatal("invalid upload must not start a print or dispatch events")
+			}
+			if _, err := os.Stat("files/uploads"); !os.IsNotExist(err) {
+				t.Fatalf("invalid upload should not create upload directory: %v", err)
+			}
+		})
+	}
+}
+
+func TestUploadAcceptsUppercaseGcodeExtension(t *testing.T) {
+	f := newFixture(t)
+
+	res := f.upload(t, "file", "print.GCODE", "G28")
+	if res.StatusCode != http.StatusCreated {
+		t.Fatalf("status = %d, want 201", res.StatusCode)
+	}
+	if f.printer.Status() != domain.PrinterStatusPrinting {
+		t.Fatalf("printer status = %q, want printing", f.printer.Status())
 	}
 }
 

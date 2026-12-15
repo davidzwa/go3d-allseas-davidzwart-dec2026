@@ -1,19 +1,33 @@
 services:
   fdm-monster:
     container_name: fdm-monster
-    image: fdmmonster/fdm-monster:2.1.2
+    # Custom built from https://github.com/fdm-monster/fdm-monster/tree/feat/add-experimental-go-simulator
+    image: davidzwa/fdm-monster:2.1.2-go3d
     restart: unless-stopped
     ports:
       - "4000:4000"
     environment:
       MEDIA_PATH: /app/media
       DATABASE_PATH: /app/database
+      GO3D_NATS_URL: "nats://nats:4222"
     volumes:
       - fdmm-media:/app/media
-      - fdmm-database:/app/database
+      # We're injecting a preseeded database for simplicity
+      - .fdm-monster/database:/app/database
+    depends_on:
+      - nats
+
+  fdm-monster-client-next:
+    container_name: fdm-monster-client
+    # Custom built from https://github.com/fdm-monster/fdm-monster-client-next/tree/feat/go3d-simulator-implementation
+    image: davidzwa/fdm-monster-client-next:2.4.2-go3d
+    ports:
+      - "3000:80"
+    depends_on:
+      - fdm-monster
 
   go3d-api:
-    container_name: go3d-api
+    container_name: go3d
     build:
       context: .
       dockerfile: Dockerfile
@@ -24,10 +38,22 @@ services:
     volumes:
       - go3d-uploads:/app/files/uploads
     depends_on:
-      - fdm-monster
+      - nats
+
+  nats-listener:
+    container_name: nats-listener
+    build:
+      context: ./scripts/nats-listener
+      dockerfile: Dockerfile
+    environment:
+      - NATS_URL=nats://nats:4222
+      - NATS_SUBJECT=printer.>
+    restart: unless-stopped
+    depends_on:
+      - nats
 
   nats:
-    container_name: go3d-nats
+    container_name: nats
     image: nats:2.15.3
     command: [ "--jetstream", "--store_dir", "/data" ]
     ports:

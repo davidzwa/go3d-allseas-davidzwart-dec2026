@@ -13,7 +13,7 @@ It is not always easy to print on a 3D Printer. If a 3D printer does not have a 
 
 Fictive scenario: for these print-farm people it would be very nice if a virtual printer app existed.
 
-Our problem here is: how can we virtualize a 3d printer in a simple go backend?
+Our problem here is: how can we virtualize/simulate a 3d printer in a simple go backend?
 
 ### Solution
 
@@ -23,11 +23,11 @@ Go3D is a simple, fictive Go backend meant to show how simple it can be to inter
 
 The app has these features:
 
-- [x] It provides an API to upload a print
+- [x] It provides an API to upload a print (`.gcode` files only; extension is case-insensitive)
 - [x] It protects the printer from starting two prints at a time
 - [x] It allows starting, canceling, pausing and resuming a print assigned to the one printer it is connected to
 - [x] It tracks the printer temperature, active print file, print progress, and printer state
-- [ ] Printer status updates are shared over NATS
+- [x] Printer status updates are shared over NATS
 
 Furthermore these elements are important for the simulator:
 
@@ -40,15 +40,66 @@ The core of the app can be marked completed when these goals are reached:
 
 - [x] The app starts without compilation errors.
 - [x] The Go3D app checks off all app features specified above.
-- [ ] The Go3D app can be connected to in a custom build of FDM Monster, and 3d prints can be started and completed there.
-- [ ] The app has unit tests covering the internal services and domain model.
-- [ ] The app has integration tests covering the API.
-- [ ] docker-compose.yml is provided with fdm-monster, go3d and sqlite database
+- [x] The Go3D app can be connected to in a custom build of FDM Monster, and 3d prints can be started and completed there.
+- [x] The app has unit tests covering the internal services and domain model.
+- [x] The app has integration tests covering the API.
+- [x] docker-compose.yml is provided with fdm-monster, go3d and sqlite database
 
 #### Stretch goals
 
-- The app uses NATS to convey printer and print status reports on an interval to FDM Monster.
-- The app requires an API key to be configured in FDM Monster over the API as well as NATS.
+- [x] The app uses NATS to convey printer and print status reports on an interval to FDM Monster.
+- [ ] The app requires an API key to be configured in FDM Monster over the API as well as NATS.
+
+## Getting started
+
+1) Please ensure docker is installed and running .
+2) Run `docker compose up -d`
+3) Ensure `nats`, `go3d-api`, `nats-listener`, `fdm-monster` and `fdm-monster-client` are running
+4) Open `http://localhost:3000/printer-grid` in your browser.
+5) Observe that you are viewing the FDM Monster printer grid
+6) Observe that you are able to see  the `Go3D Printer (1)` instance and it's stated as "OPERATIONAL".
+7) Run `docker logs -f nats-listener` and observe you can inspect the print status events. Keep this shell open.
+8) EITHER Drag and drop the `scripts\sample-25mm_0.4n_0.2mm_PLA_MK4ISMMU3_5h59m.gcode` file onto the printer tile.
+9) OR run `cd scripts; upload.ps1` or `cd scripts; bash ./upload.sh` (sudo might be required depending on your docker group configuration)
+10) Observe that the printer is marked as "PRINTING" and the file is progressing.
+11) Revisit the output of `nats-listener` and see how the print file and progress have changed over time and the print has eventually completed.
+
+### Evaluation and improvements
+
+This app is quite simple and it has nearly 0 dependencies. This makes it less overloading to review.
+
+It can be improved in the following ways:
+
+- Add a http router library with standard middleware.
+- Better observability with structured logging and tracing (grafana/otel-contrib).
+- Core NATS approach is not durable meaning events can be dropped. Handle NATS failures/disconnects gracefully.
+- API hardening is missing
+  - Add an authentication/RBAC/FGA layer (feature not ticked off in stretch goals).
+  - Add CORS
+  - Add DDoS protection (max request size)
+  - Clean up uploaded & unused print files
+- Reduce the event-distribution plumbing.
+- No GitHub Actions CI/CD is added.
+- Clean shutdown procedure is missing.
+- Better file storage implementation:
+  - Database for indexing files
+  - Storage service to manage files
+- Implement a PrintJob domain model to separate printer from print status.
+  - This unlocks adding the Print History feature.
+
+### Running tests
+
+All tests `go test ./...`
+Integration tests `go test -tags=integration ./test/integration`
+E2E test `go test -tags=e2e ./test/e2e`
+
+### Documentation
+
+- [_Architecture and flow_](./docs/ARCHITECTURE.md)
+- [_Scripts_](./scripts/README.md)
+- [_TODO_](./TODO.md)
+- [_FDM Monster sqlite (seed)_](./.fdm-monster/database/README.md)
+- `docker-compose.yml`
 
 ## GCODE protocol
 
