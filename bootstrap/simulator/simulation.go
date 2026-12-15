@@ -54,11 +54,18 @@ func (s *Simulator) runSimulation(ctx context.Context, filepath string) error {
 			return fmt.Errorf("G-code line %d: %w", lineNumber+1, err)
 		}
 
+		progress := float64(lineNumber+1) / float64(len(parsed.Lines)) * 100
+		s.printer.UpdateProgress(progress)
+
 		if time.Since(lastProgressLog) >= ProgressLogInterval {
 			logProgress(started, lineNumber+1, len(parsed.Lines))
 			lastProgressLog = time.Now()
 		}
 	}
+
+	// TODO normally these go in parallel
+	s.waitForTemperature(ctx, true, 0)
+	s.waitForTemperature(ctx, false, 0)
 
 	if state.pendingDuration > 0 {
 		if err := s.wait(ctx, state.pendingDuration); err != nil {

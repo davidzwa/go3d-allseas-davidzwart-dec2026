@@ -52,9 +52,12 @@ func NewAPI(addr string) *API {
 	natsManager.Start(context.Background())
 	printerStatusPublisher := publishers.NewPrinterStatusPublisher(
 		natsManager.Connection(),
+		printer,
+		time.Second*1,
 	)
 
 	printerStatusPublisher.Register(dispatcher)
+	printerStatusPublisher.StartInterval(context.Background())
 
 	router := httproutes.NewRouter(printFileHandler, printControlHandler)
 

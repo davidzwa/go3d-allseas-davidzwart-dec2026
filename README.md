@@ -47,7 +47,7 @@ The core of the app can be marked completed when these goals are reached:
 
 #### Stretch goals
 
-- The app uses NATS to convey printer and print-job status reports on an interval to FDM Monster.
+- The app uses NATS to convey printer and print status reports on an interval to FDM Monster.
 - The app requires an API key to be configured in FDM Monster over the API as well as NATS.
 
 ## GCODE protocol
