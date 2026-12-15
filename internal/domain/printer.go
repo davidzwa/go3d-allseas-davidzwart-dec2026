@@ -9,6 +9,7 @@ type Printer struct {
 
 	status            PrinterStatus
 	activePrintFile   *string
+	progress          float64
 	nozzleTemperature float64
 	bedTemperature    float64
 	targetNozzle      float64
@@ -28,6 +29,16 @@ func (p *Printer) Status() PrinterStatus {
 	return p.status
 }
 
+func (p *Printer) Progress() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.progress
+}
+
+func (p *Printer) ActivePrintFile() *string {
+	return p.activePrintFile
+}
+
 func (p *Printer) StartPrint(filename string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -38,6 +49,7 @@ func (p *Printer) StartPrint(filename string) error {
 
 	p.status = PrinterStatusPrinting
 	p.activePrintFile = &filename
+	p.progress = 0.0
 
 	return nil
 }
@@ -78,6 +90,7 @@ func (p *Printer) FailPrint() error {
 
 	p.status = PrinterStatusError
 	p.activePrintFile = nil
+	p.progress = 0.0
 
 	return nil
 }
@@ -92,6 +105,7 @@ func (p *Printer) CompletePrint() error {
 
 	p.status = PrinterStatusOperational
 	p.activePrintFile = nil
+	p.progress = 0.0
 
 	return nil
 }
@@ -106,6 +120,8 @@ func (p *Printer) CancelPrint() error {
 
 	p.status = PrinterStatusCanceled
 	p.activePrintFile = nil
+	p.progress = 0.0
+
 	return nil
 }
 
@@ -134,4 +150,18 @@ func (p *Printer) Temperatures() (nozzle, bed, targetNozzle, targetBed float64) 
 	defer p.mu.RUnlock()
 
 	return p.nozzleTemperature, p.bedTemperature, p.targetNozzle, p.targetBed
+}
+
+func (p *Printer) UpdateProgress(progress float64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if progress < 0 {
+		progress = 0
+	}
+	if progress > 100 {
+		progress = 100
+	}
+
+	p.progress = progress
 }

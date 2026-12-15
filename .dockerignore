@@ -1,3 +1,6 @@
+.DS_Store
+Thumbs.db
+
 **/.git
 **/.gitignore
 **/.gitattributes
@@ -7,5 +10,24 @@
 **/.env
 **/.env.*
 
+.vs
+**/.vs
+.vscode
+**/.vscode
+.idea
+**/.idea
+*.test
+*.out
+*.prof
+coverage.out
+coverage.html
+/bin/
+/dist/
+/build/
 
-uploads
+.exe
+**/.exe
+
+fdm-monster/**
+files
+scripts
