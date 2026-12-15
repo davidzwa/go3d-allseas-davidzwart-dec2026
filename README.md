@@ -13,7 +13,7 @@ It is not always easy to print on a 3D Printer. If a 3D printer does not have a 
 
 Fictive scenario: for these print-farm people it would be very nice if a virtual printer app existed.
 
-Our problem here is: how can we virtualize/simulate a 3d printer in a simple go backend?
+Our problem here is: how can we virtualize/simulate a 3d printer in a simple Go backend?
 
 ### Solution
 
