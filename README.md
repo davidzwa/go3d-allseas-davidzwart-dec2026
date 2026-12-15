@@ -90,7 +90,9 @@ It can be improved in the following ways:
 ### Running tests
 
 All tests `go test ./...`
+
 Integration tests `go test -tags=integration ./test/integration`
+
 E2E test `go test -tags=e2e ./test/e2e`
 
 ### Documentation
