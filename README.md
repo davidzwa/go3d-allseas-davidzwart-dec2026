@@ -9,7 +9,7 @@ This app is a fictive 3D Printer manager backend, which mimics existing applicat
 
 ## Problem description
 
-It is not always easy to print on a 3D Printer. If a 3D printer does not have a premade app to upload a 3D Print file, you're presented with a choice: either I walk to the device with a(n) USB stick/SD Card to print the file, or you build your own app to interact with it over the network. Especially for professionals who have so-called 3D Print Farms (100's of printers), walking to the printer physically is not achievable.
+It is not always easy to print on a 3D Printer. If a 3D printer does not have a premade app to upload a 3D Print file, you're presented with a choice: either I walk to the device with a USB stick/SD Card to print the file, or you build your own app to interact with it over the network. Especially for professionals who have so-called 3D Print Farms (100's of printers), walking to the printer physically is not achievable.
 
 Fictive scenario: for these print-farm people it would be very nice if a virtual printer app existed.
 
