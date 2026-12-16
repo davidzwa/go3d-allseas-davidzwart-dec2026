@@ -30,6 +30,12 @@ func TestPrinterLifecycle(t *testing.T) {
 	if err := p.PausePrint(); err != nil || p.Status() != PrinterStatusPaused {
 		t.Fatalf("pause failed: %v %q", err, p.Status())
 	}
+
+	// Assert
+	if err := p.PausePrint(); !errors.Is(err, ErrPrinterNotPrinting) {
+		t.Errorf("expected %v, got %v", ErrPrinterNotPrinting, err)
+	}
+
 	if err := p.ResumePrint(); err != nil || p.Status() != PrinterStatusPrinting {
 		t.Fatalf("resume failed: %v %q", err, p.Status())
 	}
@@ -39,11 +45,12 @@ func TestPrinterLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	if p.Status() != PrinterStatusOperational || p.ActivePrintFile() != nil || p.Progress() != 0 {
-		t.Fatalf("complete should reset printer")
+		t.Fatalf("complete print should reset printer")
 	}
 }
 
 func TestPrinterCancelAndFailResetState(t *testing.T) {
+	// Scenario testing
 	cases := map[string]struct {
 		act  func(*Printer) error
 		want PrinterStatus
