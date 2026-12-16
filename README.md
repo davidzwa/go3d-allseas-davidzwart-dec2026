@@ -78,6 +78,7 @@ It can be improved in the following ways:
   - Add CORS
   - Add DDoS protection (max request size)
   - Clean up uploaded & unused print files
+- No Swagger/OpenAPI is added.
 - Reduce the event-distribution plumbing.
 - No GitHub Actions CI/CD is added.
 - Clean shutdown procedure is missing.
@@ -90,6 +91,10 @@ It can be improved in the following ways:
 ### Running tests
 
 All tests `go test ./...`
+
+Code coverage `powershell -File scripts/coverage.ps1` (Windows) or
+`sh scripts/coverage.sh` (Unix-like). This creates `coverage.html` and
+`coverage.out`.
 
 Integration tests `go test -tags=integration ./test/integration`
 
